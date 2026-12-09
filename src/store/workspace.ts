@@ -2,6 +2,7 @@ import {create} from 'zustand';
 import {persist,createJSONStorage} from 'zustand/middleware';
 import type {Edge,Node} from '@xyflow/react';
 import type {CanvasDocument,NodeData,WorkspaceDocument} from '../graph/types';
+import {createCollectiveDefinition,createCollectiveNode} from '../graph/collectives';
 import {initialEdges,initialNodes} from '../data/demo';
 
 const root:CanvasDocument={id:'root',name:'Monitoring system',nodes:initialNodes,edges:initialEdges,version:1};
@@ -18,10 +19,11 @@ type State={
  addCanvas:(name:string)=>string;addNode:(type:'sdc'|'chart'|'portal')=>void;
  updateNode:(id:string,update:(node:Node<NodeData>)=>Node<NodeData>)=>void;
  updateProperty:(nodeId:string,propertyId:string,value:unknown)=>void;
+ publishActiveCanvasAsCollective:(name:string)=>string;insertCollective:(collectiveId:string)=>void;setPortExposed:(nodeId:string,portId:string,exposed:boolean)=>void;
 };
 
 export const useWorkspace=create<State>()(persist((set,get)=>({
- document:initial,activeCanvasId:'root',selectedNodeId:'portal',showMap:false,
+ document:{...initial,collectives:{}},activeCanvasId:'root',selectedNodeId:'portal',showMap:false,
  setNodes:nodes=>set(s=>{
   const c=s.document.canvases[s.activeCanvasId];
   return {document:{...s.document,canvases:{...s.document.canvases,[s.activeCanvasId]:{...c,nodes,version:c.version+1}}}};
@@ -48,5 +50,20 @@ export const useWorkspace=create<State>()(persist((set,get)=>({
   const c=s.document.canvases[s.activeCanvasId];
   return {document:{...s.document,canvases:{...s.document.canvases,[s.activeCanvasId]:{...c,nodes:c.nodes.map(n=>n.id===id?update(n):n),version:c.version+1}}}};
  }),
- updateProperty:(nodeId,propertyId,value)=>get().updateNode(nodeId,n=>({...n,data:{...n.data,properties:n.data.properties.map(p=>p.id===propertyId?{...p,value}:p)}}))
+ updateProperty:(nodeId,propertyId,value)=>get().updateNode(nodeId,n=>({...n,data:{...n.data,properties:n.data.properties.map(p=>p.id===propertyId?{...p,value}:p)}})),
+ setPortExposed:(nodeId,portId,exposed)=>get().updateNode(nodeId,n=>({...n,data:{...n.data,ports:n.data.ports.map(p=>p.id===portId?{...p,exposed}:p)}})),
+ publishActiveCanvasAsCollective:name=>{
+  const state=get(),canvas=state.document.canvases[state.activeCanvasId];
+  if(!canvas) throw new Error('Active canvas was not found.');
+  const id=crypto.randomUUID(),definition=createCollectiveDefinition(canvas,name,id);
+  set(current=>({document:{...current.document,collectives:{...(current.document.collectives??{}),[id]:definition}}}));
+  return id;
+ },
+ insertCollective:collectiveId=>{
+  const state=get(),definition=state.document.collectives?.[collectiveId];
+  if(!definition) return;
+  const canvasId=state.activeCanvasId,canvas=state.document.canvases[canvasId];
+  const node=createCollectiveNode(definition,crypto.randomUUID(),{x:260+canvas.nodes.length*35,y:180+canvas.nodes.length*25});
+  set(current=>({document:{...current.document,canvases:{...current.document.canvases,[canvasId]:{...canvas,nodes:[...canvas.nodes,node],version:canvas.version+1}}},selectedNodeId:node.id}));
+ }
 }),{name:'sdc-workspace-v1',storage:createJSONStorage(()=>localStorage),partialize:s=>({document:s.document}) as State}));
