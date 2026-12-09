@@ -1,6 +1,6 @@
 # SDC orchestration model
 
-SDC is a system-to-system orchestration platform. The canvas is the authoring surface; the graph document and its contracts are the platform model. A visible line is an executable data-flow declaration only after its endpoints pass validation.
+SDC is a system-to-system orchestration platform. The canvas is the authoring surface; the graph document and its contracts are the platform model. A visible connection becomes an executable data-flow declaration only after its endpoints pass validation.
 
 ## Composition hierarchy
 
@@ -22,24 +22,26 @@ Ports have stable IDs, direction, semantic kind and an optional payload schema. 
 
 The generic `data` kind is an explicit adapter boundary, not permission to silently coerce arbitrary values. Incompatible payloads require a transform node or explicit adapter.
 
-## Hybrid execution placement
+## Current execution semantics
 
-The control plane owns authoring, graph validation, identity, policy, secrets, versioning, dispatch and execution history. Central workers handle reachable SaaS APIs and orchestration coordination. Remote workers run inside private networks or near systems that require local reachability, such as SSH, CLI, private databases and devices.
+The in-process runtime validates connection endpoints, topologically orders nodes, propagates output values through active edges and skips downstream nodes when no incoming route is active. Condition nodes evaluate a constrained field-path comparison and select one output branch. Transform, bounded iterator and delay nodes have built-in behaviour.
 
-A graph declares placement requirements; the scheduler selects an eligible worker. Workers receive scoped, short-lived execution grants and report structured node results. They do not receive the entire credential vault. Worker connectivity is outbound to the control plane where practical.
+Collective nodes resolve a pinned definition, map parent inputs to internal boundary ports, recursively execute the stored graph snapshot, and map internal outputs back to the collective's public output ports. Node records and logs are returned to the caller.
 
-## Runtime semantics (target)
+The default mode is dry-run. Action/integration/agent nodes pass through their input with a warning when no adapter is registered. Live mode fails closed if no executor exists for the node ID or category.
 
-The runtime must define trigger delivery, sequential and parallel branches, conditions, iteration, state scope, deadlines, retries, cancellation, approval pauses and failure propagation. Every run pins an immutable graph and capability-manifest version. Each node attempt records timestamps, status, bounded input/output references and redacted diagnostics.
+## Hybrid execution target
+
+The future control plane will own authoring, graph validation, identity, policy, secrets, versioning, dispatch and durable execution history. Central workers will handle reachable SaaS APIs. Remote workers will run near private systems such as SSH targets, CLIs, private databases and devices. Workers should receive scoped, short-lived grants and connect outbound to the control plane where practical.
 
 ## Trust boundaries
 
 - Manifests and incoming events are untrusted input and must be validated.
 - Secrets are referenced, never serialized into graph documents or logs.
-- Node execution is capability-scoped; arbitrary host execution is not a default node behavior.
+- Node execution is capability-scoped; arbitrary host execution is not a default node behaviour.
 - Remote workers authenticate independently and receive only the grants needed for a run.
 - Publishing validates the complete graph and all collective interface boundaries.
 
 ## Current implementation boundary
 
-This milestone adds reusable manifest/interface contracts and graph endpoint validation. It does not claim to execute workflows, schedule workers, store secrets, or provide durable run history yet. Those remain separate runtime and control-plane milestones.
+The runtime is a local in-process foundation, not a durable production scheduler. It does not yet provide persistent run history, retries/backoff, durable resume, parallel scheduling, credential storage, remote worker dispatch, approval services or a production audit service.
