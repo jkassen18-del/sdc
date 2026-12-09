@@ -1,15 +1,35 @@
 # Roadmap
 
-Stage 0 — Foundation: product vocabulary, architecture boundaries, React/TypeScript canvas shell, pan/zoom/select/connect, starter operation/data-view/portal nodes, inspector.
+## Stage 0 — Spatial foundation (delivered)
 
-Stage 1 — Graph editor: undo/redo; drag-and-drop palette; schema-driven property editor; port compatibility; multi-select/group/align/duplicate/delete; save/load; workspace map.
+React/TypeScript canvas shell, pan/zoom/select/connect, starter node types, inspector, workspace map and nested canvas navigation.
 
-Stage 2 — Hierarchy: portal navigation; boundary ports; cross-canvas dependency links; reusable modules and versioning; semantic zoom; graph validation.
+## Stage 1 — Universal graph contracts (current)
 
-Stage 3 — Connectors: manifest registry/validator; generic HTTP connector; secret vault; isolated runtime protocol; test console; first-party integrations.
+- Capability manifests independent of vendor integrations.
+- Typed input/output port contracts and conservative payload compatibility.
+- Collective manifests with versioned graph references and public interfaces.
+- Graph validation for duplicate identities, dangling references, port direction and type compatibility.
+- Hybrid execution placement contract (central, worker or automatic).
 
-Stage 4 — Data and execution: chart/table/log renderers; immutable graph versions; run engine; per-node traces; retries/timeouts/cancellation; history/replay.
+## Stage 2 — Collective authoring
 
-Stage 5 — Business readiness: users/roles, capability-scoped grants, audit logs, environments, import/export, templates, rollback and deployment hardening.
+Boundary-port authoring, encapsulated nested graphs, reusable collective registry, immutable versions and interface compatibility checks.
 
-Deferred: marketplace, real-time collaboration, arbitrary user code execution, WASM sandbox, large-scale event bus and hundreds of built-in connectors.
+## Stage 3 — Automation semantics
+
+Triggers, sequential and parallel execution, conditional branches, loops, state scopes, retries, deadlines, cancellation, approval pauses and failure propagation.
+
+## Stage 4 — Hybrid runtime
+
+Central orchestrator, worker registration and heartbeat, outbound worker channel, scoped execution grants, capability adapters, dispatch and structured node results.
+
+## Stage 5 — Control plane and operations
+
+Secret vault, identity and role permissions, audit logs, immutable run history, replay, environments, import/export, templates, rollback and deployment hardening.
+
+## Stage 6 — Connector packages
+
+Build the connector catalogue as capability packages using the universal manifest and runtime protocol. Prioritize a small set of end-to-end integrations before expanding coverage.
+
+Deferred: marketplace, real-time collaboration, arbitrary user code execution, WASM sandbox and large-scale event bus until the graph and execution contracts stabilize.

@@ -1,20 +1,27 @@
 # SDC — SuperDuperConnector
 
-SDC is a modular, spatial system-composition environment. Users arrange and connect services, APIs, operations, data views and whole canvases on a navigable 2D workspace.
+SDC is a system-to-system orchestration platform. Nodes represent capabilities, not products; nodes compose into reusable collectives, and collectives compose into larger automations.
 
-## Product principles
-- One graph engine for both simple and advanced builds.
-- Multiple canvases inside a workspace; canvases can link through explicit graph portals and declared boundary ports.
-- Extensible nodes with arbitrary typed properties, inputs, outputs, actions and data views.
-- Connectors expose capabilities through versioned manifests rather than bespoke UI code.
-- Charts, tables, logs and metrics are first-class graph objects with source provenance.
-- Blender-inspired workspace discipline: flat 2D plane, compact typography, editor regions, inspector, minimap, precise grid and keyboard-first controls.
-- Complexity must remain navigable through hierarchy, semantic zoom, modules, search and filtering.
+## Product model
+
+`Node → Collective → Collective of collectives → Automation`
+
+- **Nodes** expose typed inputs and outputs for capabilities such as API operations, database queries, transformations, triggers, agents and approved remote commands.
+- **Collectives** are versioned graphs with explicit public interfaces. Their internal nodes and edges remain encapsulated when reused.
+- **Automations** compose nodes and collectives using one graph model, from simple linear flows to advanced orchestration.
+
+The canvas is the authoring environment. It is not the runtime.
+
+## Architecture
+
+The platform is divided into a node engine, connection engine, collective engine, automation engine, system runtime and control plane. Deployment follows a **hybrid execution architecture**: central orchestration with optional remote workers for private networks and systems that require local reachability.
 
 ## Foundation
-React + TypeScript + Vite, XYFlow graph editor, Zustand state, Zod contracts. This is a frontend foundation and illustrative graph prototype, not a production execution engine.
+
+React + TypeScript + Vite, XYFlow graph editor, Zustand state and Zod contracts. The current application is a frontend graph editor and contract foundation; it is not yet a production workflow runtime.
 
 ## Run
+
 Requirements: Node.js 20.11+ and npm 10+.
 
 ```bash
@@ -24,18 +31,12 @@ npm run typecheck
 npm run build
 ```
 
-## Core vocabulary
-Workspace → Canvas → Graph → Node → Port → Edge.
-
-A graph portal opens another canvas and exposes selected boundary ports. Connecting to a portal means connecting to its declared interface, not creating hidden cross-canvas edges.
-
 ## Documentation
+
 - [Product vision](docs/PRODUCT_VISION.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Orchestration model](docs/ORCHESTRATION_MODEL.md)
 - [Graph model](docs/GRAPH_MODEL.md)
 - [Connector manifest](docs/CONNECTOR_MANIFEST.md)
-- [UX principles](docs/UX_PRINCIPLES.md)
 - [Roadmap](docs/ROADMAP.md)
-
-## Important
-Do not scale complexity by shrinking hundreds of nodes onto one surface. Use nested graphs, reusable modules, semantic zoom, minimaps, filters and focused inspection.
+- [UX principles](docs/UX_PRINCIPLES.md)
