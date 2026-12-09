@@ -1,19 +1,25 @@
 # Architecture
 
-Initial stack: React + TypeScript + Vite; @xyflow/react; Zustand; Zod. Backend target: TypeScript + Fastify. Persistence target: PostgreSQL. Durable execution candidate: Temporal after graph semantics stabilize.
+Frontend: React + TypeScript + Vite, @xyflow/react and Zustand. Graph contracts use TypeScript and Zod. The current executor is an in-process TypeScript module. Backend direction: TypeScript + Fastify, PostgreSQL persistence and a durable workflow service after execution semantics stabilise.
 
 ## Six platform layers
 
 1. **Node engine:** capability manifests, node instances, typed ports and node-level configuration.
 2. **Connection engine:** endpoint validation, payload contracts, event routing and explicit transforms.
 3. **Collective engine:** versioned nested graphs with public interfaces and private internal topology.
-4. **Automation engine:** triggers, branching, parallelism, iteration, state, retries, deadlines, approvals and cancellation.
+4. **Automation engine:** trigger delivery, topological execution, branching, iteration, state, retries, deadlines, approvals and cancellation.
 5. **System runtime:** isolated API, MCP, CLI, database, webhook, protocol and device adapters.
 6. **Control plane:** identity, permissions, secret references, audit, immutable versions, dispatch, worker registry and execution history.
 
-## Hybrid deployment
+## Implemented runtime foundation
 
-The control plane is central. It owns graph authoring, validation, policy, secret references, versioning and orchestration state. Central workers execute workloads with direct network access. Optional remote workers execute near private systems and return structured results to the control plane. Placement is declared by capability requirements and resolved by the scheduler.
+The repository now includes an in-process graph executor. It validates port connections, computes dependency order, propagates values, routes condition branches, supports bounded transform/iterator/delay primitives, and recursively invokes pinned collective snapshots through public boundary ports. It returns node-level records, outputs and structured logs.
+
+Execution defaults to dry-run. Unconfigured action, integration and agent nodes do not perform side effects; live mode requires a registered executor and fails closed when one is missing.
+
+## Hybrid deployment target
+
+The control plane is intended to own graph authoring, validation, policy, secret references, versioning and orchestration state. Central workers will execute workloads with direct network access. Optional remote workers will execute near private systems and return structured results. Placement will be declared by capability requirements and resolved by a scheduler.
 
 ## Boundary rules
 
@@ -25,4 +31,6 @@ The control plane is central. It owns graph authoring, validation, policy, secre
 - Workers receive short-lived, scoped grants rather than broad control-plane credentials.
 - The canvas is an editor for the graph model, not the execution engine itself.
 
-The current application remains a local-first editor prototype. Runtime dispatch, durable execution, remote worker management, multi-user persistence and secret storage are not yet implemented.
+## Current limits
+
+Execution is currently sequential, in-process and local to the application. Durable queues, retries, persistent run history, a credential broker, remote worker management, multi-user persistence, scheduler dispatch, production audit and approval services are not implemented. See [EXECUTION_RUNTIME.md](EXECUTION_RUNTIME.md) and [ROADMAP.md](ROADMAP.md).
