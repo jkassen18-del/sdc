@@ -259,17 +259,27 @@ This section separates existing repository foundations from the intended product
 - Publishing a canvas as a reusable collective.
 - Inserting a published collective as an opaque node in another canvas.
 
+### Implemented execution foundation
+
+- In-process graph executor with dependency ordering and connection validation.
+- Port-to-port payload propagation and inactive-branch skipping.
+- Conditional routing, field mapping, bounded iterator output and bounded delay.
+- Recursive execution of pinned nested collective snapshots.
+- Collective public input/output mapping across graph boundaries.
+- Per-node status, input/output, duration, attempt and structured log records.
+- Dry-run execution control in the editor.
+- Adapter registration by node ID or node category; live mode fails closed without an adapter.
+
 ### Not yet production capabilities
 
-- Live connector execution and credential management.
-- Durable automation runtime and scheduler.
-- Distributed worker registration and dispatch.
-- Full collective execution across graph boundaries.
+- Production connector adapters and credential management.
+- Durable automation scheduler, queues and persistent run history.
+- Distributed worker registration, dispatch and private-network execution.
+- Concurrent branch scheduling, retries, replay, durable cancellation and recovery.
+- Per-item iterator child runs and join semantics.
 - Server-side persistence and multi-user collaboration.
-- Complete retry, replay, cancellation and recovery semantics.
-- Production approval and policy services.
+- Production approval, policy, audit and observability services.
 - Full connector catalogue and marketplace.
-- Production audit, observability and deployment management.
 
 A sample node or data view is not a live integration. A manifest is not an operational connector. A graph connection is not proof that a workflow has executed.
 
@@ -280,8 +290,8 @@ A sample node or data view is not a live integration. A manifest is not an opera
 | 0 | Spatial foundation | Workspace, canvas, node editing and navigation |
 | 1 | Universal graph contracts | Capability manifests, typed ports and graph validation |
 | 2 | Collective engine | Reusable graph snapshots, public ports, bindings, registry and collective nodes |
-| 3 | Automation semantics | Triggers, branching, parallelism, loops, state and failure policies |
-| 4 | Execution runtime | Real node execution, scheduler, run state and traces |
+| 3 | Automation semantics | Initial triggers, branching, transforms, bounded iteration and delay foundations implemented; parallelism, durable state and failure policies remain |
+| 4 | Execution runtime | In-process dry-run and adapter contract implemented; durable scheduler, run persistence and worker dispatch remain |
 | 5 | Hybrid workers | Remote worker identity, dispatch, scoped grants and private-network execution |
 | 6 | Connector packages | Manifest-driven adapters and prioritised real integrations |
 | 7 | Control plane | Users, roles, secrets, policies, audit and environments |
@@ -322,9 +332,11 @@ src/
   data/         Demo and starter graph data
   graph/        Graph types, contracts and collective logic
   store/        Workspace and editor state
+  runtime/      Graph execution and nested collective runtime
 docs/
   ARCHITECTURE.md
   COLLECTIVE_ENGINE.md
+  EXECUTION_RUNTIME.md
   CONNECTOR_MANIFEST.md
   GRAPH_MODEL.md
   ORCHESTRATION_MODEL.md
