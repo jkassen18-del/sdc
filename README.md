@@ -350,3 +350,21 @@ npm run build
 **SDC connects capabilities, not just applications. It composes systems, not just integrations.**
 
 The long-term objective is a universal orchestration environment in which an individual node, a collective of nodes, or a network of collectives can communicate through explicit contracts and participate in governed, observable automation.
+
+
+## Executable graph runtime
+
+SDC now includes an in-process graph execution engine for local dry-run and adapter-backed execution. It validates connection endpoints, orders nodes by dependency, propagates values through connected ports, routes conditional branches, supports bounded transforms/iterators/delays, and recursively executes pinned collective graph snapshots through their public interfaces.
+
+### Execution modes
+
+- **Dry-run (default):** built-in graph logic executes, while unconfigured action/integration/agent nodes are pass-through only and explicitly warn that no live side effect occurred.
+- **Live adapter mode:** node-specific or category-level executor functions can perform a real operation. An action without a registered executor fails closed; SDC does not pretend that an integration ran.
+
+### Collective runtime
+
+Collective nodes resolve the exact version stored in their reference, map public inputs into the internal graph, execute nested nodes, and return mapped public outputs to the parent graph. Missing versions, invalid ports, graph cycles and excessive nesting fail execution. Nested node records are included in the run result.
+
+### Runtime boundaries
+
+This is an execution-engine foundation, not yet a production orchestration service. It currently runs in-process and sequentially. Durable queues, parallel branch scheduling, retries/backoff, replay, persistent run history, credential brokering, remote workers, scheduler services and production approval gates remain roadmap work. See [docs/EXECUTION_RUNTIME.md](docs/EXECUTION_RUNTIME.md).
